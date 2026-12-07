@@ -1,0 +1,286 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    background: #060b19;
+    font-family: 'Montserrat', sans-serif;
+    color: #f8fafc;
+}
+
+/* Fondo nocturno elegante */
+.cielo-nocturno {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 25%, #16284c 0%, #0b1429 55%, #050914 100%);
+    z-index: 1;
+    overflow: hidden;
+}
+
+.aurora {
+    position: absolute;
+    width: 140%;
+    height: 140%;
+    top: -20%;
+    left: -20%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.aurora-1 {
+    background: radial-gradient(ellipse at 30% 30%, rgba(56, 189, 248, 0.12) 0%, transparent 55%),
+                radial-gradient(ellipse at 75% 65%, rgba(251, 191, 36, 0.12) 0%, transparent 50%);
+    animation: deslizarAurora 18s ease-in-out infinite alternate;
+}
+
+.aurora-2 {
+    background: radial-gradient(ellipse at 70% 25%, rgba(99, 102, 241, 0.13) 0%, transparent 50%),
+                radial-gradient(ellipse at 35% 75%, rgba(245, 158, 11, 0.08) 0%, transparent 55%);
+    animation: deslizarAurora 24s ease-in-out infinite alternate-reverse;
+}
+
+.resplandor-central {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 500px;
+    height: 500px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(253, 230, 138, 0.11) 0%, rgba(125, 211, 252, 0.06) 48%, transparent 72%);
+    animation: latidoSuave 6s ease-in-out infinite alternate;
+}
+
+/* Canvas de destellos */
+#canvas-destellos {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Contenedor principal */
+.contenedor {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 28px 18px;
+}
+
+/* Tarjeta editorial */
+.tarjeta-principal {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 34px 30px;
+    text-align: center;
+    background: linear-gradient(155deg, rgba(15, 27, 54, 0.78), rgba(7, 13, 28, 0.9));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(253, 230, 138, 0.28);
+    border-radius: 24px;
+    box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.72),
+        inset 0 0 24px rgba(186, 230, 253, 0.08);
+    animation: flotar 5s ease-in-out infinite;
+}
+
+.tarjeta-principal::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(186, 230, 253, 0.14);
+    border-radius: 17px;
+    pointer-events: none;
+}
+
+.etiqueta-superior {
+    display: inline-block;
+    padding: 5px 14px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    color: #fde68a;
+    background: rgba(253, 230, 138, 0.1);
+    border: 1px solid rgba(253, 230, 138, 0.25);
+    border-radius: 50px;
+    margin-bottom: 10px;
+}
+
+.icono-detalle {
+    font-size: 1.25rem;
+    color: #fde68a;
+    margin-bottom: 4px;
+    text-shadow: 0 0 12px rgba(253, 230, 138, 0.65);
+}
+
+.tarjeta-principal h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #ffffff, #fde68a, #bae6fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.linea-luz {
+    width: 85px;
+    height: 1px;
+    margin: 12px auto 14px;
+    background: linear-gradient(90deg, transparent, #fde68a, transparent);
+}
+
+.mensaje-piropo {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+}
+
+/* Bloque de pregunta sincera */
+.bloque-pregunta {
+    position: relative;
+    z-index: 2;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(253, 230, 138, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pregunta-texto {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    font-weight: 400;
+    color: #fef3c7;
+    text-align: left;
+    background: rgba(253, 230, 138, 0.05);
+    padding: 13px 15px;
+    border-radius: 14px;
+    border-left: 2px solid #fde68a;
+}
+
+.bloque-pregunta textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(186, 230, 253, 0.25);
+    background: rgba(6, 12, 26, 0.68);
+    color: #f8fafc;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bloque-pregunta textarea::placeholder {
+    color: rgba(226, 232, 240, 0.45);
+}
+
+.bloque-pregunta textarea:focus {
+    border-color: #fde68a;
+    box-shadow: 0 0 14px rgba(253, 230, 138, 0.2);
+}
+
+#btn-enviar {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+    color: #0b1429;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+#btn-enviar:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+#btn-enviar:disabled {
+    opacity: 0.85;
+    cursor: default;
+}
+
+.estado-envio {
+    min-height: 18px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin-top: 2px;
+}
+
+.estado-envio.exito {
+    color: #fde68a;
+}
+
+.estado-envio.error {
+    color: #fda4af;
+}
+
+/* Botón secundario y vista previa del comentario */
+.btn-secundario {
+    align-self: center;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: color 0.2s ease;
+}
+
+.btn-secundario:hover {
+    color: #fde68a;
+}
+
+.vista-comentario {
+    text-align: left;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: #f8fafc;
+    background: rgba(15, 27, 54, 0.75);
+    border: 1px solid rgba(253, 230, 138, 0.25);
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+
+.vista-comentario strong {
+    color: #fde68a;
+    font-weight: 500;
+}
+
+@keyframes deslizarAurora {
+    0% { transform: translate(-3%, -3%) rotate(0deg) scale(1); }
+    100% { transform: translate(3%, 3%) rotate(5deg) scale(1.06); }
+}
+
+@keyframes latidoSuave {
+    0% { transform: translate(-50%, -50%) scale(0.94); opacity: 0.75; }
+    100% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+
+@keyframes flotar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}

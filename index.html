@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Sara ✨</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Fondo nocturno elegante -->
+    <div class="cielo-nocturno">
+        <div class="aurora aurora-1"></div>
+        <div class="aurora aurora-2"></div>
+        <div class="resplandor-central"></div>
+    </div>
+
+    <!-- Lienzo para estrellas y destellos cálidos -->
+    <canvas id="canvas-destellos"></canvas>
+
+    <!-- Tarjeta principal -->
+    <main class="contenedor">
+        <article class="tarjeta-principal">
+            <span class="etiqueta-superior">PARA TI</span>
+            <div class="icono-detalle">✦</div>
+            <h1>Sara</h1>
+            <div class="linea-luz"></div>
+            <p class="mensaje-piropo">
+                Tienes una vibra tan bonita que basta verte o hablar contigo 
+                para que todo se sienta más ligero.
+            </p>
+
+            <!-- Bloque de pregunta sincera y envío por correo -->
+            <form id="form-pregunta" class="bloque-pregunta">
+                <label id="etiqueta-pregunta" for="respuesta" class="pregunta-texto">
+                    Me encantaría llevarte a todas esas aventuras que te encantan, 
+                    pero estando en la u hoy no me da para gastar mucho. Igual le estoy 
+                    metiendo ganas para salir adelante ¿Te sientes a gusto quedándote 
+                    a mi lado mientras crezco?
+                </label>
+                <textarea 
+                    id="respuesta" 
+                    rows="3" 
+                    placeholder="Escribe aquí lo que piensas con toda confianza..." 
+                    required
+                ></textarea>
+                <button type="submit" id="btn-enviar">Guardar comentario ✨</button>
+                <p id="estado-envio" class="estado-envio" aria-live="polite"></p>
+
+                <!-- Acción secundaria para descargar el comentario como .txt y mostrarlo -->
+                <button type="button" id="btn-descargar" class="btn-secundario" style="display: none;">
+                    ¿Desea descargar el comentario para mostrarlo?
+                </button>
+                <div id="vista-comentario" class="vista-comentario" style="display: none;"></div>
+            </form>
+        </article>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. ENVÍO A CORREO (gapfataa@unsa.edu.pe vía Web3Forms)
+        // ==========================================
+        const ACCESS_KEY = "daad9a0a-80a8-47c8-b94b-c6bddba3587e";
+        const CORREO_DESTINO = "gapfataa@unsa.edu.pe";
+
+        const formPregunta = document.getElementById("form-pregunta");
+        const etiquetaPregunta = document.getElementById("etiqueta-pregunta");
+        const inputRespuesta = document.getElementById("respuesta");
+        const btnEnviar = document.getElementById("btn-enviar");
+        const estadoEnvio = document.getElementById("estado-envio");
+        const btnDescargar = document.getElementById("btn-descargar");
+        const vistaComentario = document.getElementById("vista-comentario");
+
+        let ultimoComentario = "";
+        let ultimaPregunta = "";
+
+        formPregunta.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const texto = inputRespuesta.value.trim();
+            if (!texto) return;
+
+            ultimoComentario = texto;
+            ultimaPregunta = etiquetaPregunta.textContent.replace(/\s+/g, " ").trim();
+            vistaComentario.style.display = "none";
+            btnDescargar.textContent = "¿Desea descargar el comentario para mostrarlo?";
+
+            if (!ACCESS_KEY || ACCESS_KEY === "TU_ACCESS_KEY_DE_WEB3FORMS") {
+                estadoEnvio.textContent = "Pega tu Access Key real de Web3Forms antes de enviar.";
+                estadoEnvio.className = "estado-envio error";
+                btnDescargar.style.display = "inline-block";
+                return;
+            }
+
+            if (window.location.protocol === "file:") {
+                estadoEnvio.textContent = "Abre la página con Live Server (http://...) y no como archivo local.";
+                estadoEnvio.className = "estado-envio error";
+                return;
+            }
+
+            btnEnviar.disabled = true;
+            btnEnviar.textContent = "Guardando...";
+            estadoEnvio.textContent = "";
+            estadoEnvio.className = "estado-envio";
+
+            try {
+                const payload = new FormData();
+                payload.append("access_key", ACCESS_KEY.trim());
+                payload.append("from_name", "Respuesta de Sara");
+                payload.append("subject", "Nuevo comentario de Sara");
+                payload.append("correo_destino", CORREO_DESTINO);
+                payload.append("pregunta", ultimaPregunta);
+                payload.append("respuesta", texto);
+                payload.append("fecha", new Date().toLocaleString("es-PE"));
+
+                const res = await fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    body: payload
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || `Error HTTP ${res.status}`);
+                }
+
+                inputRespuesta.value = "";
+                btnEnviar.textContent = "Guardado ✨";
+                estadoEnvio.textContent = "Comentario guardado ✨";
+                estadoEnvio.className = "estado-envio exito";
+                btnDescargar.style.display = "inline-block";
+            } catch (err) {
+                console.error("Error al enviar:", err);
+                btnEnviar.disabled = false;
+                btnEnviar.textContent = "Reintentar ✨";
+                estadoEnvio.textContent = err.message
+                    ? `No se pudo enviar: ${err.message}`
+                    : "No se pudo enviar ahora. Intenta de nuevo.";
+                estadoEnvio.className = "estado-envio error";
+            }
+        });
+
+        // Descarga real como archivo .txt en el dispositivo + vista en pantalla
+        btnDescargar.addEventListener("click", () => {
+            if (!ultimoComentario) return;
+
+            const fechaHora = new Date().toLocaleString("es-PE");
+            const contenidoTxt = [
+                "Para: Sara",
+                `Fecha: ${fechaHora}`,
+                "",
+                "Pregunta:",
+                ultimaPregunta,
+                "",
+                "Comentario:",
+                ultimoComentario
+            ].join("\n");
+
+            const blob = new Blob([contenidoTxt], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const enlace = document.createElement("a");
+            enlace.href = url;
+            enlace.download = "comentario-sara.txt";
+            document.body.appendChild(enlace);
+            enlace.click();
+            document.body.removeChild(enlace);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            vistaComentario.style.display = "block";
+            vistaComentario.innerHTML = `
+                <strong>Archivo descargado, puede mostrarlo cuando quiera(comentario-sara.txt):</strong><br>
+                "${ultimoComentario.replace(/</g, "&lt;").replace(/>/g, "&gt;")}"
+            `;
+            btnDescargar.textContent = "Descargar de nuevo (.txt)";
+        });
+
+        // ==========================================
+        // 2. ANIMACIÓN DE ESTRELLAS Y DESTELLOS CÁLIDOS
+        // ==========================================
+        const canvas = document.getElementById("canvas-destellos");
+        const ctx = canvas.getContext("2d");
+
+        let ancho = canvas.width = window.innerWidth;
+        let alto = canvas.height = window.innerHeight;
+
+        window.addEventListener("resize", () => {
+            ancho = canvas.width = window.innerWidth;
+            alto = canvas.height = window.innerHeight;
+        });
+
+        class Estrella {
+            constructor() {
+                this.x = Math.random() * ancho;
+                this.y = Math.random() * alto;
+                this.radio = Math.random() * 1.4 + 0.4;
+                this.fase = Math.random() * Math.PI * 2;
+                this.velParpadeo = Math.random() * 0.02 + 0.008;
+            }
+
+            actualizar() {
+                this.fase += this.velParpadeo;
+            }
+
+            dibujar() {
+                const alfa = 0.2 + (Math.sin(this.fase) + 1) * 0.35;
+                ctx.save();
+                ctx.globalAlpha = alfa;
+                ctx.fillStyle = "#e2e8f0";
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radio, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class LuzCalida {
+            constructor() {
+                this.x = Math.random() * ancho;
+                this.y = Math.random() * alto;
+                this.radio = Math.random() * 2.1 + 0.8;
+                this.fase = Math.random() * Math.PI * 2;
+                this.velParpadeo = Math.random() * 0.025 + 0.01;
+                this.velFlote = Math.random() * 0.2 + 0.06;
+            }
+
+            actualizar() {
+                this.fase += this.velParpadeo;
+                this.y -= this.velFlote;
+                if (this.y < -15) {
+                    this.y = alto + 15;
+                    this.x = Math.random() * ancho;
+                }
+            }
+
+            dibujar() {
+                const brillo = 0.18 + (Math.sin(this.fase) + 1) * 0.35;
+                ctx.save();
+                ctx.globalAlpha = brillo;
+                ctx.fillStyle = "#fde68a";
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "#f59e0b";
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radio, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        const estrellas = Array.from({ length: 85 }, () => new Estrella());
+        const luces = Array.from({ length: 38 }, () => new LuzCalida());
+
+        function animar() {
+            ctx.clearRect(0, 0, ancho, alto);
+
+            estrellas.forEach(estrella => {
+                estrella.actualizar();
+                estrella.dibujar();
+            });
+
+            luces.forEach(luz => {
+                luz.actualizar();
+                luz.dibujar();
+            });
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+    </script>
+</body>
+</html>
